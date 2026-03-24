@@ -1,0 +1,418 @@
+#compdef claude
+
+(( $+functions[_claude_models] )) ||
+_claude_models() {
+  local -a models
+  models=(
+    'sonnet:latest Claude Sonnet (recommended)'
+    'opus:latest Claude Opus'
+    'haiku:latest Claude Haiku'
+    'claude-sonnet-4-6:Claude Sonnet 4.6'
+    'claude-opus-4-6:Claude Opus 4.6'
+    'claude-haiku-4-5:Claude Haiku 4.5'
+    'claude-haiku-4-5-20251001:Claude Haiku 4.5 (Oct 2025 release)'
+  )
+  _describe 'model name' models
+}
+
+(( $+functions[_claude_setting_sources] )) ||
+_claude_setting_sources() {
+  _values -s , 'setting sources' \
+    'user[user-level settings]' \
+    'project[project-level settings]' \
+    'local[local settings]'
+}
+
+(( $+functions[_claude_scopes] )) ||
+_claude_scopes() {
+  local -a scopes
+  scopes=(
+    'local:local (project-specific, git-ignored)'
+    'user:user-level (applies to all projects)'
+    'project:project-level (shared via .mcp.json)'
+  )
+  _describe 'scope' scopes
+}
+
+(( $+functions[_claude_commands] )) ||
+_claude_commands() {
+  local -a cmds
+  cmds=(
+    'agents:list configured agents'
+    'auth:manage authentication'
+    'auto-mode:inspect auto mode classifier configuration'
+    'doctor:check the health of your Claude Code auto-updater'
+    'install:install Claude Code native build'
+    'mcp:configure and manage MCP servers'
+    'plugin:manage Claude Code plugins'
+    'setup-token:set up a long-lived authentication token'
+    'update:check for updates and install if available'
+  )
+  _describe 'command' cmds
+}
+
+(( $+functions[_claude_auth_commands] )) ||
+_claude_auth_commands() {
+  local -a cmds
+  cmds=(
+    'login:sign in to your Anthropic account'
+    'logout:log out from your Anthropic account'
+    'status:show authentication status'
+  )
+  _describe 'auth command' cmds
+}
+
+(( $+functions[_claude_auth] )) ||
+_claude_auth() {
+  local context state state_descr line
+  typeset -A opt_args
+
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '1: :_claude_auth_commands' \
+    '*:: :->subcmd'
+
+  case $state in
+    subcmd)
+      case $words[1] in
+        login)
+          _arguments \
+            '--claudeai[use Claude subscription (default)]' \
+            '--console[use Anthropic Console for API billing]' \
+            '--email=[pre-populate email address]:email address:' \
+            '--sso[force SSO authentication flow]' \
+            '(-h --help)'{-h,--help}'[display help]'
+          ;;
+        logout)
+          _arguments '(-h --help)'{-h,--help}'[display help]'
+          ;;
+        status)
+          _arguments \
+            '--text[output as human-readable text instead of JSON]' \
+            '(-h --help)'{-h,--help}'[display help]'
+          ;;
+      esac
+      ;;
+  esac
+}
+
+(( $+functions[_claude_mcp_commands] )) ||
+_claude_mcp_commands() {
+  local -a cmds
+  cmds=(
+    'add:add an MCP server'
+    'add-from-claude-desktop:import MCP servers from Claude Desktop'
+    'add-json:add an MCP server with a JSON string'
+    'get:get details about an MCP server'
+    'list:list configured MCP servers'
+    'remove:remove an MCP server'
+    'reset-project-choices:reset approved/rejected project-scoped servers'
+    'serve:start the Claude Code MCP server'
+  )
+  _describe 'mcp command' cmds
+}
+
+(( $+functions[_claude_mcp] )) ||
+_claude_mcp() {
+  local context state state_descr line
+  typeset -A opt_args
+
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '1: :_claude_mcp_commands' \
+    '*:: :->subcmd'
+
+  case $state in
+    subcmd)
+      case $words[1] in
+        add)
+          _arguments \
+            '--callback-port=[fixed port for OAuth callback]:port number:' \
+            '--client-id=[OAuth client ID]:client ID:' \
+            '--client-secret[prompt for OAuth client secret]' \
+            '(-e --env)*'{-e,--env}'=[set environment variable]:KEY=value:' \
+            '(-H --header)*'{-H,--header}'=[set header]:header (Key\: value):' \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-t --transport)'{-t,--transport}'=[transport type]:transport:(stdio sse http)' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:server name:' \
+            '2:command or URL:' \
+            '*:args:'
+          ;;
+        add-from-claude-desktop)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]'
+          ;;
+        add-json)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:server name:' \
+            '2:JSON config string:'
+          ;;
+        get)
+          _arguments \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:server name:'
+          ;;
+        list)
+          _arguments '(-h --help)'{-h,--help}'[display help]'
+          ;;
+        remove)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:server name:'
+          ;;
+        reset-project-choices|serve)
+          _arguments '(-h --help)'{-h,--help}'[display help]'
+          ;;
+      esac
+      ;;
+  esac
+}
+
+(( $+functions[_claude_plugin_commands] )) ||
+_claude_plugin_commands() {
+  local -a cmds
+  cmds=(
+    'disable:disable an enabled plugin'
+    'enable:enable a disabled plugin'
+    'install:install a plugin from available marketplaces'
+    'list:list installed plugins'
+    'marketplace:manage Claude Code marketplaces'
+    'uninstall:uninstall an installed plugin'
+    'update:update a plugin to the latest version'
+    'validate:validate a plugin or marketplace manifest'
+  )
+  _describe 'plugin command' cmds
+}
+
+(( $+functions[_claude_plugin_marketplace_commands] )) ||
+_claude_plugin_marketplace_commands() {
+  local -a cmds
+  cmds=(
+    'add:add a marketplace'
+    'list:list configured marketplaces'
+    'remove:remove a marketplace'
+    'update:update marketplace listings'
+  )
+  _describe 'marketplace command' cmds
+}
+
+(( $+functions[_claude_plugin] )) ||
+_claude_plugin() {
+  local context state state_descr line
+  typeset -A opt_args
+
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '1: :_claude_plugin_commands' \
+    '*:: :->subcmd'
+
+  case $state in
+    subcmd)
+      case $words[1] in
+        disable)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1::plugin name:'
+          ;;
+        enable)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:plugin name:'
+          ;;
+        install|i)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:plugin name (use plugin@marketplace for specific marketplace):'
+          ;;
+        list)
+          _arguments \
+            '--available[show available plugins]' \
+            '--json[output as JSON]' \
+            '(-h --help)'{-h,--help}'[display help]'
+          ;;
+        marketplace)
+          local context state state_descr line
+          typeset -A opt_args
+          _arguments -C \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1: :_claude_plugin_marketplace_commands' \
+            '*:: :->mktcmd'
+          case $state in
+            mktcmd)
+              case $words[1] in
+                add)
+                  _arguments \
+                    '(-h --help)'{-h,--help}'[display help]' \
+                    '1:marketplace name:' \
+                    '2:marketplace URL:'
+                  ;;
+                remove|rm)
+                  _arguments \
+                    '(-h --help)'{-h,--help}'[display help]' \
+                    '1:marketplace name:'
+                  ;;
+                list|update)
+                  _arguments '(-h --help)'{-h,--help}'[display help]'
+                  ;;
+              esac
+              ;;
+          esac
+          ;;
+        uninstall|remove)
+          _arguments \
+            '--keep-data[keep plugin data after uninstall]' \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:_claude_scopes' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:plugin name:'
+          ;;
+        update)
+          _arguments \
+            '(-s --scope)'{-s,--scope}'=[configuration scope]:scope:(local user project managed)' \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:plugin name:'
+          ;;
+        validate)
+          _arguments \
+            '(-h --help)'{-h,--help}'[display help]' \
+            '1:path to plugin manifest:_files'
+          ;;
+      esac
+      ;;
+  esac
+}
+
+(( $+functions[_claude_auto_mode_commands] )) ||
+_claude_auto_mode_commands() {
+  local -a cmds
+  cmds=(
+    'config:print effective auto mode config as JSON'
+    'critique:get AI feedback on your custom auto mode rules'
+    'defaults:print default auto mode environment, allow, and deny rules as JSON'
+  )
+  _describe 'auto-mode command' cmds
+}
+
+(( $+functions[_claude_auto_mode] )) ||
+_claude_auto_mode() {
+  local context state state_descr line
+  typeset -A opt_args
+
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '1: :_claude_auto_mode_commands' \
+    '*:: :->subcmd'
+
+  case $state in
+    subcmd)
+      _arguments '(-h --help)'{-h,--help}'[display help]'
+      ;;
+  esac
+}
+
+(( $+functions[_claude_install] )) ||
+_claude_install() {
+  _arguments \
+    '--force[force installation even if already installed]' \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '1::target version:(stable latest)'
+}
+
+(( $+functions[_claude_agents] )) ||
+_claude_agents() {
+  _arguments \
+    '--setting-sources=[setting sources to load]:sources:_claude_setting_sources' \
+    '(-h --help)'{-h,--help}'[display help]'
+}
+
+_claude() {
+  local context curcontext="$curcontext" state state_descr line
+  typeset -A opt_args
+  local ret=1
+
+  _arguments -C \
+    '*--add-dir=[additional directories for tool access]:directory:_files -/' \
+    '--agent=[agent for current session]:agent name:' \
+    '--agents=[custom agents as JSON]:json object:' \
+    '--allow-dangerously-skip-permissions[enable bypassing permission checks as an option]' \
+    '(--allowedTools --allowed-tools)*--allowedTools=[allowed tools (no permission prompt)]:tool name:' \
+    '(--allowedTools --allowed-tools)*--allowed-tools=[allowed tools (no permission prompt)]:tool name:' \
+    '--append-system-prompt=[append text to default system prompt]:prompt text:' \
+    '--append-system-prompt-file=[append system prompt from file]:file:_files' \
+    '--bare[minimal mode: skip hooks, LSP, plugin sync, CLAUDE.md discovery, etc.]' \
+    '*--betas=[beta headers for API requests (API key users only)]:beta header:' \
+    '--brief[enable SendUserMessage tool for agent-to-user communication]' \
+    '(--chrome --no-chrome)--chrome[enable Claude in Chrome integration]' \
+    '(-c --continue)'{-c,--continue}'[continue most recent conversation in current directory]' \
+    '--dangerously-skip-permissions[bypass all permission checks]' \
+    '(-d --debug)'{-d,--debug}'[enable debug mode]::filter category (e.g. api,hooks):' \
+    '--debug-file=[write debug logs to file]:file:_files' \
+    '--disable-slash-commands[disable all skills]' \
+    '(--disallowedTools --disallowed-tools)*--disallowedTools=[denied tools]:tool name:' \
+    '(--disallowedTools --disallowed-tools)*--disallowed-tools=[denied tools]:tool name:' \
+    '--effort=[effort level for session]:level:(low medium high max)' \
+    '--fallback-model=[fallback model when default is overloaded (--print only)]:model:_claude_models' \
+    '*--file=[file resources to download at startup]:spec (file_id\:path):' \
+    '--fork-session[create new session ID instead of reusing original when resuming]' \
+    '--from-pr=[resume session linked to a PR]::PR number or URL:' \
+    '(-h --help)'{-h,--help}'[display help]' \
+    '--ide[automatically connect to IDE on startup]' \
+    '--include-partial-messages[include partial message chunks (--print --output-format=stream-json only)]' \
+    '--input-format=[input format (--print only)]:format:(text stream-json)' \
+    '--json-schema=[JSON schema for structured output validation]:schema or file:_files' \
+    '--max-budget-usd=[maximum API spend (--print only)]:amount in USD:' \
+    '--max-turns=[limit agentic turns (--print only)]:number:' \
+    '*--mcp-config=[load MCP servers from JSON files]:config file:_files -g "*.json"' \
+    '--mcp-debug[enable MCP debug mode (deprecated, use --debug)]' \
+    '--model=[model for current session]:model:_claude_models' \
+    '(-n --name)'{-n,--name}'=[display name for session]:session name:' \
+    '(--chrome --no-chrome)--no-chrome[disable Claude in Chrome integration]' \
+    '--no-session-persistence[disable session persistence (--print only)]' \
+    '--output-format=[output format (--print only)]:format:(text json stream-json)' \
+    '--permission-mode=[permission mode for session]:mode:(acceptEdits bypassPermissions default dontAsk plan auto)' \
+    '*--plugin-dir=[load plugins from directory for this session]:directory:_files -/' \
+    '(-p --print)'{-p,--print}'[print response and exit (non-interactive)]' \
+    '--replay-user-messages[re-emit user messages on stdout (stream-json only)]' \
+    '(-r --resume)'{-r,--resume}'[resume conversation by session ID or open picker]::session ID:' \
+    '--session-id=[use specific session ID]:UUID:' \
+    '--setting-sources=[setting sources to load]:sources:_claude_setting_sources' \
+    '--settings=[settings JSON file or string]:file or JSON:_files' \
+    '--strict-mcp-config[only use MCP servers from --mcp-config, ignore all others]' \
+    '--system-prompt=[replace entire system prompt]:prompt text:' \
+    '--system-prompt-file=[load system prompt from file]:file:_files' \
+    '--tmux[create tmux session for worktree (requires --worktree)]::style:(classic)' \
+    '*--tools=[available built-in tools]:tool name (empty string=none\, default=all):' \
+    '--verbose[override verbose mode setting from config]' \
+    '(-v --version)'{-v,--version}'[output version number]' \
+    '(-w --worktree)'{-w,--worktree}'[create new git worktree for this session]::worktree name:' \
+    '1: :_claude_commands' \
+    '*:: :->subcmd' && ret=0
+
+  case $state in
+    subcmd)
+      case $words[1] in
+        auth)        _claude_auth ;;
+        mcp)         _claude_mcp ;;
+        plugin|plugins) _claude_plugin ;;
+        auto-mode)   _claude_auto_mode ;;
+        install)     _claude_install ;;
+        agents)      _claude_agents ;;
+        doctor|setup-token|update|upgrade)
+          _arguments '(-h --help)'{-h,--help}'[display help]'
+          ;;
+      esac
+      ret=0
+      ;;
+  esac
+
+  return ret
+}
+
+_claude "$@"
