@@ -45,6 +45,7 @@ _claude_commands() {
     'install:install Claude Code native build'
     'mcp:configure and manage MCP servers'
     'plugin:manage Claude Code plugins'
+    'remote-control:connect local environment to claude.ai/code'
     'setup-token:set up a long-lived authentication token'
     'update:check for updates and install if available'
   )
@@ -317,6 +318,20 @@ _claude_auto_mode() {
   esac
 }
 
+(( $+functions[_claude_remote_control] )) ||
+_claude_remote_control() {
+  _arguments \
+    '--name=[name for the session (shown in claude.ai/code)]:session name:' \
+    '--permission-mode=[permission mode for spawned sessions]:mode:(acceptEdits bypassPermissions default dontAsk plan)' \
+    '--debug-file=[write debug logs to file]:file:_files' \
+    '(-v --verbose)'{-v,--verbose}'[enable verbose output]' \
+    '--spawn=[spawn mode]:mode:(same-dir worktree session)' \
+    '--capacity=[max concurrent sessions in worktree or same-dir mode]:number:' \
+    '--create-session-in-dir[pre-create a session in the current directory]' \
+    '--no-create-session-in-dir[do not pre-create a session in the current directory]' \
+    '(-h --help)'{-h,--help}'[display help]'
+}
+
 (( $+functions[_claude_install] )) ||
 _claude_install() {
   _arguments \
@@ -398,12 +413,13 @@ _claude() {
   case $state in
     subcmd)
       case $words[1] in
-        auth)        _claude_auth ;;
-        mcp)         _claude_mcp ;;
+        auth)           _claude_auth ;;
+        mcp)            _claude_mcp ;;
         plugin|plugins) _claude_plugin ;;
-        auto-mode)   _claude_auto_mode ;;
-        install)     _claude_install ;;
-        agents)      _claude_agents ;;
+        auto-mode)      _claude_auto_mode ;;
+        install)        _claude_install ;;
+        agents)         _claude_agents ;;
+        remote-control) _claude_remote_control ;;
         doctor|setup-token|update|upgrade)
           _arguments '(-h --help)'{-h,--help}'[display help]'
           ;;
